@@ -40,7 +40,7 @@ def load(root=ROOT):
     for m in AREA_RE.finditer(checklist):
         s = SHORT_RE.match(checklist, m.end() + 1)
         shorts[m.group(2)] = s.group(1).strip() if s else ""
-    insights = [front_matter(p) for p in sorted((root / "knowledge/insights").glob("R*.md"))]
+    insights = [front_matter(p) for p in sorted((root / "knowledge/insights").glob("I*.md"))]
     return checks, areas, insights, shorts
 
 
@@ -59,7 +59,7 @@ def check(root=ROOT):
 
 def next_id(root=ROOT):
     _, _, insights, _ = load(root)
-    return f"R{max([int(i['id'][1:]) for i in insights] or [0]) + 1:03d}"
+    return f"I{max([int(i['id'][1:]) for i in insights] or [0]) + 1:03d}"
 
 
 def descriptions(root=ROOT):
@@ -112,34 +112,34 @@ def selftest():
         t = Path(tmp)
         (t / "knowledge/insights").mkdir(parents=True)
         (t / "knowledge/checklist.md").write_text(
-            "## Data ownership (DATA)\n\n- **DATA-1** Own it. More text. _From R001._\n- **DATA-2** Back it up.\n",
+            "## Data ownership (DATA)\n\n- **DATA-1** Own it. More text. _From I001._\n- **DATA-2** Back it up.\n",
             encoding="utf-8")
-        (t / "knowledge/insights/R001.md").write_text(
-            "---\nid: R001\ndate: 2026-01-02\ntitle: T\nareas: [DATA]\nchecks: [DATA-1]\n---\nbody\n", encoding="utf-8")
+        (t / "knowledge/insights/I001.md").write_text(
+            "---\nid: I001\ndate: 2026-01-02\ntitle: T\nareas: [DATA]\nchecks: [DATA-1]\n---\nbody\n", encoding="utf-8")
         (t / "README.md").write_text(f"x\n{START}\nold\n{END}\ny\n", encoding="utf-8")
         (t / "SKILL.md").write_text("---\nname: t\ndescription: old\n---\n", encoding="utf-8")
         assert check(t) == [], check(t)
-        assert next_id(t) == "R002"
+        assert next_id(t) == "I002"
         desc = session(False, t)
         assert "building: data ownership." in desc and "2 checks in 1 areas (updated 2026-01-02)" in desc, desc
         assert "covering data ownership" in (t / "SKILL.md").read_text(encoding="utf-8")
         readme = (t / "README.md").read_text(encoding="utf-8")
-        assert "- **Data ownership (DATA)**" in readme and "DATA-1" not in readme and "R001" not in readme, readme
+        assert "- **Data ownership (DATA)**" in readme and "DATA-1" not in readme and "I001" not in readme, readme
         assert "old" not in readme
         assert readme.startswith("x\n") and readme.endswith("y\n")
         assert "2 checks in 1 areas" in (t / "SKILL.md").read_text(encoding="utf-8")
         long = "".join(f"## AI area number {i} with a long name (A{chr(65 + i)})\n- **A{chr(65 + i)}-1** x\n" for i in range(20))
         (t / "knowledge/checklist.md").write_text(long, encoding="utf-8")
-        (t / "knowledge/insights/R001.md").write_text(
-            "---\nid: R001\ndate: 2026-01-02\ntitle: T\nareas: [AA]\nchecks: [AA-1]\n---\nbody\n", encoding="utf-8")
+        (t / "knowledge/insights/I001.md").write_text(
+            "---\nid: I001\ndate: 2026-01-02\ntitle: T\nareas: [AA]\nchecks: [AA-1]\n---\nbody\n", encoding="utf-8")
         _, repo = descriptions(t)
         assert len(repo) <= 350 and repo.endswith("(updated 2026-01-02).") and "and more" in repo, repo
         assert "AI area number 0" in repo, repo
         (t / "knowledge/checklist.md").write_text(long.replace("(AA)\n", "(AA)\n<!-- short: tiny -->\n"), encoding="utf-8")
         _, repo = descriptions(t)
         assert repo.startswith("Product-agnostic AI skill that audits the app or system you're building: tiny, "), repo
-        (t / "knowledge/insights/R002.md").write_text(
-            "---\nid: R002\ndate: 2026-01-01\ntitle: T\nareas: [NOPE]\nchecks: [NOPE-1]\n---\n", encoding="utf-8")
+        (t / "knowledge/insights/I002.md").write_text(
+            "---\nid: I002\ndate: 2026-01-01\ntitle: T\nareas: [NOPE]\nchecks: [NOPE-1]\n---\n", encoding="utf-8")
         errs = check(t)
         assert any("unknown check NOPE-1" in e for e in errs) and any("unknown area NOPE" in e for e in errs), errs
     print("selftest ok")
